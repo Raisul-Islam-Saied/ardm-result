@@ -1025,7 +1025,7 @@
   var examOptions = [
     {val:'1st Terminal', label:'প্রথম সাময়িক পরীক্ষা'},
     {val:'2nd Terminal', label:'দ্বিতীয় সাময়িক পরীক্ষা'},
-    {val:'Half Yearly', label:'অর্ধ-বার্ষিক পরীক্ষা'},
+    // {val:'Half Yearly', label:'অর্ধ-বার্ষিক পরীক্ষা'},
     {val:'Annual', label:'বার্ষিক পরীক্ষা'},
     {val:'Final Result', label:'চূড়ান্ত ফলাফল (গড়)'}
   ];
@@ -1183,6 +1183,8 @@ function encodeShortId(year, exam, cls, roll){
   /* ==========================================================
      STATE
   ========================================================== */
+  var AUTO_SELECT_LATEST_EXAM = false; // true দিলে অটো পরীক্ষা সিলেক্ট হবে, false দিলে বন্ধ থাকবে
+
   var publishedExams = [];
   var cachedSheets = {};
   var autoSearch = null;
@@ -1250,7 +1252,7 @@ var globalLoader = $('globalLoader'); // এই লাইনটি যোগ ক
 
         if (publishedExams.length > 0) {
           var latest = parseSheetName(publishedExams[0].sheetName);
-          if (!fExam.value) {
+          if (AUTO_SELECT_LATEST_EXAM && !fExam.value) {
             var examExists = Array.from(fExam.options).some(function(opt){ return opt.value === latest.examName; });
             if (examExists) fExam.value = latest.examName;
           }
