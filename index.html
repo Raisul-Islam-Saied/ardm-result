@@ -44,7 +44,20 @@
     "url": "https://ardm-result.netlify.app/"
   }
   </script>
-
+<script>
+(function () {
+  var api = "http://localhost:5000/api/v1/analytics";
+  var vid = localStorage.getItem("ardm_visitor_id");
+  var sid = sessionStorage.getItem("ardm_session_id");
+  if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()); localStorage.setItem("ardm_visitor_id", vid); }
+  if (!sid) { sid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()); sessionStorage.setItem("ardm_session_id", sid); }
+  var payload = { websiteKey: "site-cb1526ce", visitorId: vid, sessionId: sid, path: location.pathname + location.search, referrer: document.referrer };
+  fetch(api + "/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true });
+  setInterval(function () {
+    fetch(api + "/heartbeat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true });
+  }, 60000);
+})();
+</script>
   <!-- Schema.org - Educational Organization -->
   <script type="application/ld+json">
   {
