@@ -44,31 +44,7 @@
     "url": "https://ardm-result.netlify.app/"
   }
   </script>
-<script>
-(function () {
-  var api = "http://localhost:5000/api/v1/analytics";
-  var vid = localStorage.getItem("ardm_visitor_id");
-  var sid = sessionStorage.getItem("ardm_session_id");
-  var newId = function () {
-    if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
-    return String(Date.now()) + "-" + Math.random().toString(36).slice(2);
-  };
-  if (!vid) { vid = newId(); localStorage.setItem("ardm_visitor_id", vid); }
-  if (!sid) { sid = newId(); sessionStorage.setItem("ardm_session_id", sid); }
-  var send = function (endpoint) {
-    var query = "?websiteKey=" + encodeURIComponent("site-e51f8b78")
-      + "&visitorId=" + encodeURIComponent(vid)
-      + "&sessionId=" + encodeURIComponent(sid)
-      + "&path=" + encodeURIComponent(location.pathname + location.search)
-      + "&referrer=" + encodeURIComponent(document.referrer);
-    fetch(api + "/" + endpoint + query, { mode: "no-cors", keepalive: true, cache: "no-store" }).catch(function () {});
-  };
-  send("track");
-  setInterval(function () {
-    send("heartbeat");
-  }, 60000);
-})();
-</script>
+
   <!-- Schema.org - Educational Organization -->
   <script type="application/ld+json">
   {
@@ -1934,3 +1910,4 @@ if ('serviceWorker' in navigator) {
 </script>
 </body>
   </html>
+  
