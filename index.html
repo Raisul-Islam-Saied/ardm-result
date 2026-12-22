@@ -837,7 +837,7 @@
             </div>
             <div class="field">
               <label for="fId">রোল / আইডি নম্বর</label>
-              <input id="fId" type="text" inputmode="numeric" placeholder="যেমন: ২" required />
+              <input id="fId" type="text" inputmode="numeric" placeholder="রোল অথবা ১০ ডিজিটের আইডি" required />
               <!-- 💡 Inline Error -->
               <div id="errId" class="error-text" hidden>অনুগ্রহ করে রোল/আইডি নম্বর প্রদান করুন</div>
             </div>
@@ -1219,6 +1219,23 @@ function encodeShortId(year, exam, cls, roll){
   ========================================================== */
   var AUTO_SELECT_LATEST_EXAM = false; // true দিলে অটো পরীক্ষা সিলেক্ট হবে, false দিলে বন্ধ থাকবে
 
+  var ROLL_LIMIT = 3; // রোল দিয়ে সর্বোচ্চ কতজনের রেজাল্ট দেখা যাবে
+
+  function allowView(key, isIdSearch){
+    var v = { roll: [], byId: [] };
+    try {
+      var saved = JSON.parse(localStorage.getItem('ardm_views'));
+      if (saved && saved.roll && saved.byId) v = saved;
+    } catch(e){}
+
+    if (v.roll.indexOf(key) !== -1 || v.byId.indexOf(key) !== -1) return true;
+    if (!isIdSearch && v.roll.length >= ROLL_LIMIT) return false;
+
+    (isIdSearch ? v.byId : v.roll).push(key);
+    try { localStorage.setItem('ardm_views', JSON.stringify(v)); } catch(e){}
+    return true;
+  }
+
   var publishedExams = [];
   var cachedSheets = {};
   var autoSearch = null;
@@ -1373,10 +1390,11 @@ var globalLoader = $('globalLoader'); // এই লাইনটি যোগ ক
       var rollIndex = headers.findIndex(function(h){ return String(h).split(' [')[0].trim().toLowerCase() === 'roll'; });
       var normalizedId = toEnNum(id).trim();
 
+      var isIdSearch = /^\d{10}$/.test(normalizedId);
+      var searchIndex = isIdSearch ? idIndex : rollIndex;
+
       var studentRow = sheetData.slice(1).filter(function(row){
-        var matchId = idIndex !== -1 && toEnNum(row[idIndex]).trim() === normalizedId;
-        var matchRoll = rollIndex !== -1 && toEnNum(row[rollIndex]).trim() === normalizedId;
-        return matchId || matchRoll;
+        return searchIndex !== -1 && toEnNum(row[searchIndex]).trim() === normalizedId;
       })[0];
 
       if (!studentRow){
@@ -1413,9 +1431,17 @@ var globalLoader = $('globalLoader'); // এই লাইনটি যোগ ক
         highestMarks[colIdx] = maxM;
       });
 
+      var sid = getVal(headers, studentRow, 'id');
+      var sroll = getVal(headers, studentRow, 'roll');
+      var viewKey = (sid && sid !== '-') ? toEnNum(sid).trim() : cls + '|' + year + '|' + sroll;
+
+      if (!allowView(viewKey, isIdSearch)){
+        throw new Error('রোল নম্বর দিয়ে ' + toBn(ROLL_LIMIT) + ' জনের রেজাল্ট দেখা হয়ে গেছে। এখন আইডি কার্ডের ১০ ডিজিটের আইডি নম্বর দিন।');
+      }
+
       logSearchSilently(headers, studentRow, cls, exam, year, normalizedId);
 
-      var shortId = encodeShortId(year, exam, cls, id);
+      var shortId = encodeShortId(year, exam, cls, sroll !== '-' ? sroll : id);
       try { window.history.pushState({}, '', '/' + shortId); } catch(e){}
 
       renderResult({ headers: headers, data: studentRow, highestMarks: highestMarks, sheetInfo: sheetInfo }, isTabSwitch);
