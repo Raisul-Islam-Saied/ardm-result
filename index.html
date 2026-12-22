@@ -1260,6 +1260,17 @@ var globalLoader = $('globalLoader'); // এই লাইনটি যোগ ক
   fillSelect(fExam, examOptions);
   fillSelect(fYear, yearOptions);
 
+  function updateIdField(){
+    var used = 0;
+    try { used = JSON.parse(localStorage.getItem('ardm_views')).roll.length; } catch(e){}
+    var idOnly = used >= ROLL_LIMIT;
+
+    document.querySelector('label[for="fId"]').textContent = idOnly ? 'আইডি নম্বর (১০ ডিজিট)' : 'রোল / আইডি নম্বর';
+    fId.placeholder = idOnly ? 'আইডি কার্ডের ১০ ডিজিটের নম্বর' : 'রোল অথবা ১০ ডিজিটের আইডি';
+    $('errId').textContent = idOnly ? 'অনুগ্রহ করে ১০ ডিজিটের আইডি নম্বর প্রদান করুন' : 'অনুগ্রহ করে রোল/আইডি নম্বর প্রদান করুন';
+  }
+  updateIdField();
+
   function showStatus(msg, type){
     statusBox.textContent = msg;
     statusBox.className = 'status-box ' + (type || 'error');
@@ -1439,6 +1450,7 @@ var globalLoader = $('globalLoader'); // এই লাইনটি যোগ ক
         throw new Error('রোল নম্বর দিয়ে ' + toBn(ROLL_LIMIT) + ' জনের রেজাল্ট দেখা হয়ে গেছে। এখন আইডি কার্ডের ১০ ডিজিটের আইডি নম্বর দিন।');
       }
 
+      updateIdField();
       logSearchSilently(headers, studentRow, cls, exam, year, normalizedId);
 
       var shortId = encodeShortId(year, exam, cls, sroll !== '-' ? sroll : id);
